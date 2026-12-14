@@ -1,0 +1,105 @@
+body {
+  --partner-scene: url("assets/pikachu-meadow.png");
+  --partner-color: #e9f6e3;
+}
+body[data-partner-theme="forest"] {
+  --partner-scene: url("assets/eevee-forest.webp");
+  --partner-color: #e0eddf;
+}
+body[data-partner-theme="canyon"] {
+  --partner-scene: url("assets/charmander-canyon.webp");
+  --partner-color: #fae3d4;
+}
+body[data-partner-theme="lake"] {
+  --partner-scene: url("assets/squirtle-lake.webp");
+  --partner-color: #def4fa;
+}
+body:has(#play.active) {
+  background: linear-gradient(#ffffff8c, #fffdf2aa), var(--partner-scene) center / cover fixed, var(--partner-color);
+}
+#play { padding-top: clamp(18px, 4vw, 48px); }
+#play .intro {
+  grid-template-columns: minmax(0, 1fr) minmax(270px, .55fr);
+  align-items: start;
+  gap: clamp(14px, 2.5vw, 32px);
+  min-height: 0;
+}
+.setup-panel {
+  padding: clamp(16px, 3vw, 34px);
+  background: #fff;
+  border: 2px solid #234389;
+  border-radius: 24px;
+  box-shadow: 0 6px 0 #234389;
+}
+.setup-panel #playTitle { font-size: clamp(29px, 5vw, 52px); line-height: 1.15; margin: 0 0 5px; }
+.setup-panel #playTitle em { color: #1245a0; }
+.setup-panel .setup-intro { color: #3e4b62; margin: 6px 0 22px; line-height: 1.45; }
+.setup-section { margin: 0 0 20px; padding: 0; border: 0; min-width: 0; }
+.setup-section legend { padding: 0; margin-bottom: 9px; font-size: clamp(19px, 2.5vw, 24px); font-weight: 900; }
+.step-number { color: #1245a0; padding-right: 6px; }
+.student-options, .difficulty-options { display: grid; gap: 8px; }
+.student-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.difficulty-options { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.setup-option {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 12px;
+  min-width: 0;
+  border: 2px solid #9eacc5;
+  border-radius: 13px;
+  background: #f7faff;
+  color: #182846;
+  cursor: pointer;
+}
+.setup-option input { margin: 0; width: 19px; height: 19px; accent-color: #174bab; flex: none; }
+.setup-option:has(input:checked) { border-color: #174bab; background: #ffec97; box-shadow: inset 0 0 0 1px #174bab; }
+.setup-option:has(input:focus-visible), #play button:focus-visible { outline: 3px solid #003e99; outline-offset: 3px; }
+.option-heading { display: flex; align-items: center; gap: 7px; font-size: 1.05rem; font-weight: 900; }
+.option-heading b { background: #154cae; color: #fff; display: grid; place-items: center; border-radius: 7px; min-width: 29px; min-height: 29px; }
+.setup-option strong { font-size: clamp(16px, 1.5vw, 20px); }
+.setup-option small { font-size: .875rem; line-height: 1.35; color: #32425a; }
+.difficulty-options .setup-option { text-align: center; justify-items: center; padding: 9px 4px; }
+.difficulty-options .option-heading { justify-content: center; }
+.difficulty-options small { font-weight: 800; }
+.setup-help { min-height: 1.6em; margin: 8px 0 0; color: #263b60; font-size: .95rem; }
+.setup-panel .example-chain { margin: 0 0 14px; background: #f3f8ff; }
+#startBtn { width: 100%; min-height: 56px; font-size: 1.2rem; }
+.setup-aside { display: grid; gap: 12px; }
+.pikachu-scene {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  padding: 10px 20px;
+  border: 2px solid #fff;
+  border-radius: 22px;
+  background: var(--partner-scene) center 56% / cover, var(--partner-color);
+}
+.pikachu-scene img { width: clamp(100px, 18vw, 195px); aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 5px 4px #23352155); }
+.game-scene { justify-content: flex-end; min-height: 116px; margin-bottom: 13px; background-position: center 53%; }
+.game-scene img { width: clamp(86px, 13vw, 125px); }
+#play .game-levels, #play .feedback, #play .voice-controls {
+  background: #fff;
+  border-radius: 12px;
+  padding: 9px 13px;
+}
+#play .feedback:empty { display: none; }
+#play .input-modes .soft-btn { border: 2px solid #365e9c; }
+#play .chain-chip { border-color: #8294a9; }
+@media(max-width: 900px) {
+  #play .intro { grid-template-columns: minmax(0, 1fr); }
+  .setup-aside { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .setup-aside .pikachu-scene { min-height: 190px; }
+}
+@media(max-width: 560px) {
+  .student-options, .setup-aside { grid-template-columns: minmax(0, 1fr); }
+  .student-options .setup-option { grid-template-columns: auto 1fr; align-items: center; }
+  .student-options .setup-option small { grid-column: 2; }
+  .difficulty-options { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .setup-aside .pikachu-scene { min-height: 130px; }
+  .game-scene { min-height: 89px; }
+}
+@media print {
+  body:has(#play.active) { background: #fff; }
+}

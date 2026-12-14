@@ -1,0 +1,126 @@
+.match-score {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(4px, 1vw, 11px);
+  width: min(100%, 390px);
+  padding: 5px;
+  border: 1px solid #e0e8f8;
+  border-radius: 18px;
+  background: #f8faff;
+}
+.match-side {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(4px, 1vw, 10px);
+  min-height: 56px;
+  padding: 6px clamp(6px, 1vw, 12px);
+  border: 1px solid;
+  border-radius: 13px;
+}
+.match-side-player { background: #fff4ca; border-color: #f0d578; color: #5e420c; }
+.match-side-computer { background: #eaf2ff; border-color: #c9dafa; color: #193e7c; }
+.match-portrait {
+  width: clamp(25px, 5vw, 42px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #14274e16;
+}
+.match-portrait img { display: block; width: 90%; height: 90%; object-fit: contain; }
+.match-ball {
+  position: relative;
+  width: 74%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #233150;
+  background: linear-gradient(176deg, #f47062 0 44%, #233150 44% 56%, #fff 56%);
+  box-shadow: 0 2px 3px #182a5050;
+}
+.match-ball::after {
+  content: "";
+  position: absolute;
+  inset: 31%;
+  border-radius: 50%;
+  border: 1.5px solid #233150;
+  background: #fff;
+}
+.match-label { white-space: nowrap; font-weight: 850; font-size: clamp(12px, 1.7vw, 16px); }
+.match-side b { font-size: clamp(19px, 4vw, 29px); font-variant-numeric: tabular-nums; line-height: 1; }
+.match-versus { color: #455675; font-size: 13px; font-weight: 800; }
+.game-head > :first-child { min-width: 0; flex: 1; }
+.answer-time-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.answer-time-options .setup-option { padding: 9px 5px; justify-items: center; }
+.answer-clock {
+  display: grid;
+  grid-template-columns: auto auto minmax(30px, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 8px 14px;
+  border: 2px solid #bdd0ed;
+  border-radius: 13px;
+  background: #f2f7ff;
+  color: #173566;
+  font-weight: 800;
+}
+.answer-clock strong { min-width: 3.2ch; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.answer-clock progress { width: 100%; height: 12px; accent-color: #2457ae; }
+.answer-clock[data-urgent] { color: #8a2422; border-color: #f2978c; background: #fff0ed; }
+.answer-clock[data-urgent] progress { accent-color: #a62c27; }
+#musicBtn[aria-pressed="true"] { background: #fff4ca; color: #573d0b; }
+#musicState { font-size: .8em; font-weight: 700; }
+@media (min-width: 681px) { .answer-clock { position: sticky; top: 90px; z-index: 2; } }
+
+.lesson-hero {
+  padding: clamp(22px, 5vw, 54px);
+  border-radius: 24px;
+  border: 2px solid #27477c;
+  background: linear-gradient(95deg, #fff8df 15%, #fff8dfe8 60%, #fff8df69), url('assets/pikachu-meadow.png') center 55% / cover;
+  color: #13294d;
+}
+.lesson-hero h1 { margin: 0; font-size: clamp(27px, 5vw, 53px); line-height: 1.17; }
+.lesson-hero p { margin: 12px 0 17px; font-weight: 650; }
+.lesson-example {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #d8c490;
+  border-radius: 14px;
+  background: #fffdf7;
+  padding: 9px 13px;
+  font-size: clamp(16px, 3vw, 22px);
+  font-weight: 850;
+}
+.lesson-example mark { color: inherit; background: #ffdf66; border-radius: 5px; padding: 0 .09em; }
+.lesson-section {
+  margin: 18px 0;
+  padding: clamp(15px, 3vw, 28px);
+  border-radius: 20px;
+  border: 1px solid #d4dfef;
+  background: #fff;
+}
+.lesson-section h2 { margin: 0 0 13px; color: #173566; font-size: clamp(20px, 3vw, 26px); }
+.lesson-section p { margin: 7px 0 0; color: #354660; line-height: 1.65; }
+.lesson-section small { color: #475d7f; font-size: .64em; font-weight: 750; white-space: nowrap; }
+.lesson-levels, .lesson-difficulty { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.lesson-level { border-radius: 13px; background: #f2f6ff; border: 1px solid #cfddf5; padding: 13px; }
+.lesson-level h3 { display: flex; gap: 9px; align-items: center; margin: 0; font-size: 17px; }
+.lesson-level h3 span { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 8px; background: #244e9a; color: #fff; }
+.lesson-flow { margin: 0; padding-left: 1.45em; }
+.lesson-flow li + li { margin-top: 13px; }
+.lesson-flow li::marker { color: #244e9a; font-weight: 850; }
+.lesson-flow h3 { margin: 0; font-size: 17px; }
+.lesson-difficulty { margin: 13px 0; }
+.lesson-difficulty div { padding: 8px 10px; border: 1px solid #d8e2f2; border-radius: 10px; background: #f8faff; }
+.lesson-difficulty dt { font-weight: 850; color: #193d7b; }
+.lesson-difficulty dd { margin: 2px 0 0; color: #354660; }
+@media (max-width: 610px) {
+  .game-head > :first-child { width: 100%; }
+  .lesson-levels { grid-template-columns: minmax(0, 1fr); }
+  .lesson-difficulty { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
