@@ -191,6 +191,9 @@ let current;
 let chain = [];
 let reportLog = [];
 let reportStarted;
+let learningId;
+let learnerName = '';
+const learningHistory = createLearningHistory($('#results'));
 let wrongAttempts = 0;
 let hintsOpened = 0;
 let used = new Set();
@@ -340,8 +343,10 @@ function switchView(id) {
   stopSpeech();
   $$('.view').forEach(view => view.classList.toggle('active', view.id === id));
   $$('.nav-btn').forEach(button => button.classList.toggle('active', button.dataset.view === id));
-  if (id === 'guide' && location.hash !== '#guide') history.replaceState(null, '', '#guide');
-  if (id !== 'guide' && location.hash === '#guide') history.replaceState(null, '', location.pathname + location.search);
+  const deepLink = id === 'guide' || id === 'results';
+  if (deepLink && location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
+  if (!deepLink && /^(#guide|#results)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  if (id === 'results') learningHistory.refresh();
   if (phase === 'explore') {
     if (id === 'play') adventure.start(collectedBalls);
     else adventure.stop();
@@ -403,6 +408,21 @@ function setFeedback(message, good = false) {
   $('#feedback').textContent = message;
   $('#feedback').classList.toggle('good', good);
 }
+function saveLearningRecord() {
+  if (!learnerName || !(score || wrongAttempts || hintsOpened || timedOut)) return;
+  const words = reportLog.filter(entry => entry.role === 'student').map(({ text, method }) => ({ text, method }));
+  const saved = learningHistory.save(learningId, {
+    learner: learnerName, started: reportStarted.getTime(), partner: partner.name,
+    level, ai, words, computerScore, wrongAttempts, hintsOpened, timedOut
+  });
+  const message = saved ? `${learnerName} · 학습 기록이 이 브라우저에 저장됐어요.` : '학습 기록을 저장할 수 없어요. 이번 판은 평가 결과지 PDF로 보관할 수 있어요.';
+  const status = $('#learningSave');
+  if (status.textContent !== message) status.textContent = message;
+}
+function retryWord() {
+  wrongAttempts++;
+  saveLearningRecord();
+}
 function render() {
   const exploring = phase === 'explore';
   $('#adventure').classList.toggle('hidden', !exploring);
@@ -424,6 +444,7 @@ function render() {
     : '<span class="chain-chip break">새 제시어</span>'
   ).join('');
   $('#chain').scrollLeft = $('#chain').scrollWidth;
+  saveLearningRecord();
 }
 function startGame() {
   clearTimeout(turnTimer);
@@ -441,6 +462,11 @@ function startGame() {
   chain = [];
   reportLog = [];
   reportStarted = new Date();
+  learnerName = $('#learnerName').value.trim().replace(/\s+/g, ' ').normalize('NFC');
+  learningId = crypto.randomUUID?.() ?? `${reportStarted.getTime()}-${Math.random().toString(36).slice(2)}`;
+  learningHistory.chooseLearner(learnerName);
+  $('#learningSave').classList.toggle('hidden', !learnerName);
+  $('#learningSave').textContent = learnerName ? `${learnerName} · 답하거나 힌트를 보면 학습 기록이 저장돼요.` : '';
   wrongAttempts = 0;
   hintsOpened = 0;
   timedOut = 0;
@@ -673,23 +699,23 @@ function submitWord(value, button) {
   const word = wordsByName.get(value);
   if (!value) return setFeedback('이을 단어를 입력해요.');
   if (first(value) !== last(current.word)) {
-    wrongAttempts++;
+    retryWord();
     button?.classList.add('wrong');
     return setFeedback(`‘${last(current.word)}’로 시작하는 단어를 찾아요. 다시 해 보세요.`);
   }
   if (!word) {
-    wrongAttempts++;
+    retryWord();
     const add = $('#addAnswerWord');
     add.dataset.word = value;
     add.classList.toggle('hidden', !customWordPattern.test(value));
     return setFeedback('목록에 없는 단어예요. 필요한 단어라면 선생님과 함께 추가할 수 있어요.');
   }
   if ((word.tier || 1) > levels[level].tier) {
-    wrongAttempts++;
+    retryWord();
     return setFeedback('이 단어는 다음 단계에서 쓸 수 있어요. 다른 단어를 골라요.');
   }
   if (used.has(value)) {
-    wrongAttempts++;
+    retryWord();
     return setFeedback('이번 시합에서 이미 쓴 단어예요. 다른 단어를 찾아요.');
   }
   stopAnswerClock();
@@ -800,7 +826,10 @@ function showHint() {
   hintWord ||= correctOption ? wordsByName.get(correctOption.dataset.word) : rankedContinuations(current, 4)[0]?.word;
   if (!hintWord) return;
   panel.classList.remove('hidden');
-  if (hintStep < 3) hintsOpened++;
+  if (hintStep < 3) {
+    hintsOpened++;
+    saveLearningRecord();
+  }
   hintStep = Math.min(3, hintStep + 1);
   const letter = first(hintWord.word);
   if (hintStep === 1) {
@@ -981,4 +1010,4 @@ customForm.addEventListener('submit', async event => {
 });
 renderFilters();
 renderWords();
-if (location.hash === '#guide') switchView('guide');
+if (/^(#guide|#results)$/.test(location.hash)) switchView(location.hash.slice(1));
