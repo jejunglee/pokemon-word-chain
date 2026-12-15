@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css?v=pokemon-input">
   <link rel="stylesheet" href="pikachu-theme.css?v=partner-scenes">
   <link rel="stylesheet" href="hangul-keyboard.css">
-  <link rel="stylesheet" href="classroom-cards.css?v=jejung-mark">
+  <link rel="stylesheet" href="classroom-cards.css?v=mobile-pdf">
   <link rel="stylesheet" href="adventure.css?v=3d-walk">
   <link rel="stylesheet" href="lesson.css?v=answer-clock">
 </head>
@@ -169,9 +169,23 @@
             <button class="soft-btn" type="button" id="worksheetPdf">색칠·따라쓰기 PDF</button>
             <button class="soft-btn" type="button" id="evaluationPdf">평가 결과지 PDF</button>
           </div>
-          <div class="report-actions report-files">
-            <a class="soft-btn hidden" id="worksheetFile">따라쓰기 PDF 내려받기</a>
-            <a class="soft-btn hidden" id="evaluationFile">결과지 PDF 내려받기</a>
+          <div class="report-files">
+            <div class="report-file hidden" id="worksheetFile" role="group" aria-label="색칠·따라쓰기 PDF 저장">
+              <b>색칠·따라쓰기 PDF</b>
+              <div class="report-actions">
+                <button class="primary hidden" type="button" data-share>파일로 저장·공유</button>
+                <a class="soft-btn" data-open target="_blank" rel="noopener">PDF 열기</a>
+                <a class="soft-btn" data-download>다운로드</a>
+              </div>
+            </div>
+            <div class="report-file hidden" id="evaluationFile" role="group" aria-label="평가 결과지 PDF 저장">
+              <b>평가 결과지 PDF</b>
+              <div class="report-actions">
+                <button class="primary hidden" type="button" data-share>파일로 저장·공유</button>
+                <a class="soft-btn" data-open target="_blank" rel="noopener">PDF 열기</a>
+                <a class="soft-btn" data-download>다운로드</a>
+              </div>
+            </div>
           </div>
           <p class="report-status" id="reportStatus" role="status"></p>
         </section>
@@ -271,8 +285,8 @@
 
   <script src="hangul-keyboard.js?v=classroom-cards"></script>
   <script src="classroom-cards.js"></script>
-  <script src="session-pdf.js?v=answer-clock"></script>
+  <script src="session-pdf.js?v=mobile-pdf"></script>
   <script src="adventure.js?v=3d-walk"></script>
-  <script src="app.js?v=answer-clock"></script>
+  <script src="app.js?v=mobile-pdf"></script>
 </body>
 </html>

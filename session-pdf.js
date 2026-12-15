@@ -101,6 +101,7 @@ function outlinePicture(ctx, entry, image, x, y, size) {
   output.data.set(coloringOutline(source.data, grid));
   sketch.putImageData(output, 0, 0);
   ctx.drawImage(canvas, x, y, size, size);
+  canvas.width = canvas.height = 1;
 }
 
 function coloringOutline(pixels, width) {
@@ -233,9 +234,11 @@ function evaluationPage(ctx, session, entries, offset) {
 }
 
 async function canvasJpeg(canvas) {
-  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .88));
-  if (!blob) throw new Error('PDF page could not be rendered');
-  return new Uint8Array(await blob.arrayBuffer());
+  const blob = canvas.toBlob && await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .88));
+  if (blob?.arrayBuffer) return new Uint8Array(await blob.arrayBuffer());
+  const jpeg = canvas.toDataURL('image/jpeg', .88);
+  if (!jpeg.startsWith('data:image/jpeg;base64,')) throw new Error('PDF page could not be rendered');
+  return Uint8Array.from(atob(jpeg.slice(jpeg.indexOf(',') + 1)), letter => letter.charCodeAt(0));
 }
 
 function assembleSessionPdf(images) {
@@ -285,10 +288,13 @@ async function createSessionPdf(session, kind) {
     const {canvas, ctx} = newPdfPage(title, session, i, pages);
     const offset = i * perPage;
     const entries = session.entries.slice(offset, offset + perPage);
-    if (worksheet) await worksheetPage(ctx, worksheetPages[i] || [], pictures);
-    else evaluationPage(ctx, session, entries, offset);
-    images.push(await canvasJpeg(canvas));
-    canvas.width = canvas.height = 1;
+    try {
+      if (worksheet) await worksheetPage(ctx, worksheetPages[i] || [], pictures);
+      else evaluationPage(ctx, session, entries, offset);
+      images.push(await canvasJpeg(canvas));
+    } finally {
+      canvas.width = canvas.height = 1;
+    }
   }
   return assembleSessionPdf(images);
 }

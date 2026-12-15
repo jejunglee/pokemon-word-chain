@@ -31,9 +31,10 @@
 .report-actions button { min-height: 46px; border: 2px solid #29559c; }
 .report-status { width: 100%; }
 .report-status:empty { display: none; }
-.report-files:has(.soft-btn:not(.hidden)) { flex: 1 0 100%; }
-.report-files:not(:has(.soft-btn:not(.hidden))) { display: none; }
-.report-files .soft-btn { display: inline-block; border: 2px solid #29559c; }
+.report-files { flex: 1 0 100%; display: grid; gap: 10px; }
+.report-files:not(:has(.report-file:not(.hidden))) { display: none; }
+.report-file { display: grid; gap: 8px; min-width: 0; padding: 12px; border: 1px solid #c9d9ef; border-radius: 12px; background: #f6f9ff; }
+.report-file a { display: inline-flex; align-items: center; min-height: 46px; border: 2px solid #29559c; }
 .brand-logo {
   position: relative;
   display: block;

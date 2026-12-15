@@ -819,10 +819,11 @@ function showHint() {
   }
 }
 $('#hintBtn').addEventListener('click', showHint);
+const reportFiles = new Map();
 async function exportThisGame(kind, button) {
   if (!reportLog.length) return;
   const status = $('#reportStatus');
-  const link = kind === 'worksheet' ? $('#worksheetFile') : $('#evaluationFile');
+  const panel = kind === 'worksheet' ? $('#worksheetFile') : $('#evaluationFile');
   const snapshot = {
     started: reportStarted,
     entries: reportLog.slice(),
@@ -835,27 +836,54 @@ async function exportThisGame(kind, button) {
   try {
     const blob = await createSessionPdf(snapshot, kind);
     if (reportStarted !== snapshot.started) return;
-    releaseReportLink(link);
-    link.href = URL.createObjectURL(blob);
-    link.download = sessionPdfName(snapshot, kind);
-    link.classList.remove('hidden');
-    status.textContent = 'PDF가 준비됐어요. 내려받기 링크를 눌러 저장하세요.';
+    releaseReportFile(panel);
+    const url = URL.createObjectURL(blob);
+    const name = sessionPdfName(snapshot, kind);
+    const file = typeof File === 'function' ? new File([blob], name, { type: 'application/pdf' }) : null;
+    const canShare = file && navigator.share && navigator.canShare?.({ files: [file] });
+    reportFiles.set(panel, { url, file });
+    panel.querySelector('[data-open]').href = url;
+    const download = panel.querySelector('[data-download]');
+    download.href = url;
+    download.download = name;
+    panel.querySelector('[data-share]').classList.toggle('hidden', !canShare);
+    panel.classList.remove('hidden');
+    status.textContent = canShare
+      ? '휴대폰에 보관하려면 파일로 저장·공유를 눌러 저장 위치를 골라 주세요.'
+      : 'PDF가 준비됐어요. 다운로드하거나 PDF 열기를 눌러 주세요.';
+    const location = button.getBoundingClientRect();
+    if (location.height && location.bottom > 0 && location.top < window.innerHeight) {
+      panel.scrollIntoView({ block: 'nearest' });
+    }
   } catch (error) {
     console.error(error);
-    status.textContent = 'PDF를 만들지 못했어요. 다시 눌러 주세요.';
+    if (reportStarted === snapshot.started) status.textContent = 'PDF를 만들지 못했어요. 다시 눌러 주세요.';
   } finally {
     button.disabled = false;
   }
 }
-function releaseReportLink(link) {
-  if (link.href?.startsWith('blob:')) URL.revokeObjectURL(link.href);
-  link.removeAttribute('href');
-  link.classList.add('hidden');
+function releaseReportFile(panel) {
+  const report = reportFiles.get(panel);
+  if (!report) return;
+  URL.revokeObjectURL(report.url);
+  reportFiles.delete(panel);
+  panel.querySelectorAll('a').forEach(link => link.removeAttribute('href'));
+  panel.classList.add('hidden');
 }
 function clearReportLinks() {
-  releaseReportLink($('#worksheetFile'));
-  releaseReportLink($('#evaluationFile'));
+  for (const panel of reportFiles.keys()) releaseReportFile(panel);
 }
+$$('.report-file [data-share]').forEach(button => button.addEventListener('click', async () => {
+  const panel = button.closest('.report-file');
+  const report = reportFiles.get(panel);
+  if (!report?.file) return;
+  try {
+    await navigator.share({ files: [report.file] });
+  } catch (error) {
+    if (error.name === 'AbortError' || reportFiles.get(panel) !== report) return;
+    $('#reportStatus').textContent = '공유 메뉴를 열 수 없어요. PDF 열기를 눌러 미리보기에서 저장해 주세요.';
+  }
+}));
 $('#worksheetPdf').addEventListener('click', event => exportThisGame('worksheet', event.currentTarget));
 $('#evaluationPdf').addEventListener('click', event => exportThisGame('evaluation', event.currentTarget));
 $('#fullscreenBtn').addEventListener('click', () => {
