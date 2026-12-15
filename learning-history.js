@@ -1,6 +1,8 @@
 function createLearningHistory(section) {
   const prefix = 'word-chain:learning:v1:';
   const learnerSelect = section.querySelector('#learningLearner');
+  const learnerSearch = section.querySelector('#learningSearch');
+  const learnerPicker = section.querySelector('#learningPicker');
   const empty = section.querySelector('#learningEmpty');
   const recordsPanel = section.querySelector('#learningRecords');
   const totals = section.querySelector('#learningTotals');
@@ -8,6 +10,8 @@ function createLearningHistory(section) {
   const date = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short' });
   const methods = { choice: '카드', type: '타자', voice: '말하기' };
   let preferredLearner = '';
+
+  const searchableName = name => name.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('ko');
 
   function element(tag, text) {
     const node = document.createElement(tag);
@@ -65,15 +69,25 @@ function createLearningHistory(section) {
       empty.textContent = '이 브라우저에서 저장된 학습 기록을 읽을 수 없어요.';
       empty.classList.remove('hidden');
       recordsPanel.classList.add('hidden');
+      learnerPicker.classList.add('hidden');
       return;
     }
-    empty.textContent = '아직 학습 기록이 없어요. 시작 화면에서 이름이나 별명을 입력하고 게임을 해 보세요.';
-    empty.classList.toggle('hidden', records.length > 0);
-    recordsPanel.classList.toggle('hidden', records.length === 0);
-    if (!records.length) return;
-    const learners = [...new Set(records.map(record => record.learner))].sort((a, b) => a.localeCompare(b, 'ko'));
-    const selected = learners.includes(preferredLearner) ? preferredLearner : records[0].learner;
+    const query = searchableName(learnerSearch.value);
+    const matchingRecords = records.filter(record => searchableName(record.learner).includes(query));
+    const learners = [...new Set(matchingRecords.map(record => record.learner))].sort((a, b) => a.localeCompare(b, 'ko'));
     learnerSelect.replaceChildren(...learners.map(name => new Option(name, name)));
+    const hasMatches = learners.length > 0;
+    empty.classList.toggle('hidden', hasMatches);
+    recordsPanel.classList.toggle('hidden', !hasMatches);
+    learnerPicker.classList.toggle('hidden', !hasMatches);
+    if (!hasMatches) {
+      empty.textContent = records.length
+        ? '검색한 이름과 일치하는 학생이 없어요.'
+        : '아직 학습 기록이 없어요. 시작 화면에서 이름이나 별명을 입력하고 게임을 해 보세요.';
+      return;
+    }
+    const exact = query && learners.find(name => searchableName(name) === query);
+    const selected = learners.includes(preferredLearner) ? preferredLearner : exact || matchingRecords[0].learner;
     learnerSelect.value = selected;
     const sessions = records.filter(record => record.learner === selected);
     const counts = [
@@ -95,12 +109,19 @@ function createLearningHistory(section) {
     preferredLearner = learnerSelect.value;
     refresh();
   });
+  learnerSearch.addEventListener('input', () => {
+    preferredLearner = '';
+    refresh();
+  });
   window.addEventListener('storage', event => {
     if ((event.key === null || event.key.startsWith(prefix)) && section.classList.contains('active')) refresh();
   });
   return {
     refresh,
-    chooseLearner(name) { preferredLearner = name; },
+    chooseLearner(name) {
+      preferredLearner = name;
+      learnerSearch.value = '';
+    },
     save(id, record) {
       try {
         window.localStorage.setItem(prefix + id, JSON.stringify(record));

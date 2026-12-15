@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="classroom-cards.css?v=mobile-pdf">
   <link rel="stylesheet" href="adventure.css?v=3d-walk">
   <link rel="stylesheet" href="lesson.css?v=answer-clock">
-  <link rel="stylesheet" href="learning-history.css">
+  <link rel="stylesheet" href="learning-history.css?v=name-search">
 </head>
 <body>
   <header class="topbar">
@@ -241,15 +241,18 @@
         <h1 id="resultsTitle">학습 결과 보기</h1>
         <p>이 브라우저에 저장된 학습 기록을 이름이나 별명으로 확인해요.</p>
       </div>
-      <p class="lesson-section" id="learningEmpty" role="status">아직 학습 기록이 없어요. 시작 화면에서 이름이나 별명을 입력하고 게임을 해 보세요.</p>
-      <section class="lesson-section hidden" id="learningRecords" aria-labelledby="learningTitle">
-        <div class="learning-heading">
-          <h2 id="learningTitle">누적 학습 기록</h2>
-          <label>학생 <select id="learningLearner"></select></label>
+      <section class="lesson-section" aria-labelledby="learningTitle">
+        <h2 id="learningTitle">누적 학습 기록</h2>
+        <div class="learning-filters">
+          <label>이름 검색 <input id="learningSearch" type="search" maxlength="24" autocomplete="off" placeholder="이름 또는 별명"></label>
+          <label class="hidden" id="learningPicker">학생 선택 <select id="learningLearner"></select></label>
         </div>
-        <dl class="learning-summary" id="learningTotals"></dl>
-        <h3>게임별 기록</h3>
-        <div id="learningGames" class="learning-games"></div>
+        <p id="learningEmpty" role="status">아직 학습 기록이 없어요. 시작 화면에서 이름이나 별명을 입력하고 게임을 해 보세요.</p>
+        <div class="hidden" id="learningRecords">
+          <dl class="learning-summary" id="learningTotals"></dl>
+          <h3>게임별 기록</h3>
+          <div id="learningGames" class="learning-games"></div>
+        </div>
       </section>
     </section>
 
@@ -312,7 +315,7 @@
   <script src="classroom-cards.js"></script>
   <script src="session-pdf.js?v=mobile-pdf"></script>
   <script src="adventure.js?v=3d-walk"></script>
-  <script src="learning-history.js"></script>
+  <script src="learning-history.js?v=name-search"></script>
   <script src="app.js?v=learning-history"></script>
 </body>
 </html>

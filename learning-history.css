@@ -1,7 +1,7 @@
 .learner-setup { display: grid; gap: 7px; margin-bottom: 20px; }
-.learner-setup label, .learning-heading label { font-weight: 850; color: #173566; }
+.learner-setup label, .learning-filters label { font-weight: 850; color: #173566; }
 .learner-setup small { margin-left: 4px; font-weight: 650; color: #455c7d; }
-.learner-setup input, .learning-heading select {
+.learner-setup input, .learning-filters input, .learning-filters select {
   min-height: 46px;
   border: 2px solid #9eb5d6;
   border-radius: 10px;
@@ -12,9 +12,9 @@
 }
 .learner-setup p, .learning-save, .learning-game p { margin: 0; color: #344c6f; }
 .learning-save { margin-bottom: 9px; padding: 8px 12px; border-radius: 10px; background: #fff; }
-.learning-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-.learning-heading h2 { margin: 0; }
-.learning-heading select { max-width: min(220px, 57vw); }
+.learning-filters { display: flex; flex-wrap: wrap; gap: 12px; }
+.learning-filters label { display: grid; gap: 5px; flex: 1 1 210px; max-width: 320px; min-width: 0; }
+.learning-filters input, .learning-filters select { width: 100%; min-width: 0; }
 .learning-summary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
 .learning-summary div { padding: 10px; border: 1px solid #cee0f8; border-radius: 11px; background: #eff6ff; }
 .learning-summary dt { font-weight: 750; color: #203f6d; }
