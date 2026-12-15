@@ -56,14 +56,6 @@ function loadPdfPicture(src, cache) {
 }
 
 function curriculumPicture(ctx, entry, image, x, y, size) {
-  if (!image) {
-    ctx.font = Math.round(size * .68) + 'px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = pdfColors.ink;
-    ctx.fillText(entry.icon || '가', x + size / 2, y + size / 2);
-    return;
-  }
   if (entry.atlas && !entry.image) {
     const w = image.naturalWidth / 4, h = image.naturalHeight / 4;
     const pad = entry.atlas.atlas ? 0 : 0.065;
@@ -166,7 +158,7 @@ function worksheetBatches(entries) {
 }
 
 async function worksheetPage(ctx, items, pictures) {
-  pageText(ctx, '색 그림을 보고 옆 그림을 색칠해요. 글자를 따라 쓰고 빈칸에 한 번 더 써요.', 64, 276, 29, {width:1105});
+  pageText(ctx, '그림이 있는 단어는 색칠해요. 모든 단어는 회색 글자를 따라 써요.', 64, 276, 29, {width:1105});
   await Promise.all(items.map(async ({entry, number}, index) => {
     const top = 309 + index * 655;
     const file = entry.image || entry.atlas?.file;
@@ -175,6 +167,17 @@ async function worksheetPage(ctx, items, pictures) {
     ctx.fillRect(64, top, 1112, 2);
     pageText(ctx, number + '. ' + entry.text, 72, top + 36, 51, {bold:true, width:965});
     pageText(ctx, pdfRole[entry.role], 1172, top + 35, 24, {align:'right', color:pdfColors.blue});
+    const lines = entry.text.length > 9 ? entry.text.match(/.{1,8}/gu) : [entry.text];
+    if (!picture) {
+      pageText(ctx, '그림 없음', 80, top + 95, 29, {bold:true, color:pdfColors.blue});
+      lines.forEach((line, row) => {
+        const size = Math.min(170, Math.floor(904 / line.length));
+        const tracingY = top + 145 + row * 192;
+        pageText(ctx, '따라 쓰기', 80, tracingY + size / 2, 29, {bold:true});
+        practiceBoxes(ctx, line, 239, tracingY, size, true);
+      });
+      return;
+    }
     pageText(ctx, '원래 색 그림', 331, top + 84, 29, {align:'center', bold:true});
     pageText(ctx, '색칠하는 그림', 900, top + 84, 29, {align:'center', bold:true});
     ctx.strokeStyle = pdfColors.faint;
@@ -183,7 +186,6 @@ async function worksheetPage(ctx, items, pictures) {
     ctx.strokeRect(637, top + 103, 526, 257);
     curriculumPicture(ctx, entry, picture, 213, top + 112, 236);
     outlinePicture(ctx, entry, picture, 782, top + 112, 236);
-    const lines = entry.text.length > 9 ? entry.text.match(/.{1,8}/gu) : [entry.text];
     lines.forEach((line, row) => {
       const size = Math.min(118, Math.floor(904 / line.length));
       const tracingY = top + 381 + row * 256;

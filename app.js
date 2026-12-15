@@ -633,6 +633,7 @@ function toggleListening() {
       .normalize('NFC').trim().replace(/[.!?。！？]+$/u, '').replace(/\s+/gu, '');
     if (!spoken) return;
     answer.value = spoken;
+    $('#addAnswerWord').classList.add('hidden');
     status.textContent = `‘${spoken}’(으)로 들었어요. 확인하거나 고친 뒤 ‘단어 잇기’를 누르세요.`;
   };
   session.onerror = event => {
@@ -751,15 +752,17 @@ async function submitWord(value, button) {
     if (found === true) {
       word = dictionaryEntry(value);
     } else {
-      if (found === false) retryWord();
       add.dataset.word = value;
-      add.classList.toggle('hidden', !customWordPattern.test(value));
-      setFeedback(found === null ? '사전 자료를 불러오지 못했어요. 다시 시도해 주세요.'
-        : '사전에서 이 표기를 찾지 못했어요. 맞춤법을 확인하거나 선생님과 함께 단어 카드를 추가할 수 있어요.');
+      add.classList.remove('hidden');
+      setFeedback(found === null ? '사전을 불러오지 못했어요. 실제 단어인지 선생님이 확인한 뒤 이을 수 있어요.'
+        : '이 표기를 사전 목록에서 찾지 못했어요. 실제 단어인지 선생님이 확인한 뒤 이을 수 있어요.');
       syncAnswerClock();
       return;
     }
   }
+  acceptStudentWord(word);
+}
+function acceptStudentWord(word) {
   stopAnswerClock();
   stopSpeech();
   stopListening();
@@ -1005,12 +1008,12 @@ $('#wordBand').addEventListener('change', renderWords);
 const customForm = $('#customWordForm');
 const customName = $('#customWord');
 $('#addAnswerWord').addEventListener('click', event => {
-  switchView('words');
-  $('#teacherWords').open = true;
-  customName.value = event.currentTarget.dataset.word;
-  $('#customTier').value = String(levels[level].tier);
-  $('#customWordStatus').textContent = '';
-  customName.focus();
+  const button = event.currentTarget;
+  const value = button.dataset.word;
+  if (button.classList.contains('hidden') || phase !== 'student' || wordCheck ||
+      !dictionaryWordPattern.test(value) || first(value) !== last(current.word) || used.has(value)) return;
+  if (level === 'C' && answerDeadline !== null && performance.now() >= answerDeadline) return expireAnswer();
+  acceptStudentWord(dictionaryEntry(value));
 });
 $('#backToGame').addEventListener('click', () => {
   switchView('play');
