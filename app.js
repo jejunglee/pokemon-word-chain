@@ -206,6 +206,8 @@ let utterance;
 let composing = false;
 let inputMode = 'choice';
 let recognition = null;
+let wordCheck = null;
+let dictionaryOptions = [];
 let answerTime = 60;
 let answerRemaining = 0;
 let answerDeadline = null;
@@ -302,11 +304,14 @@ function stopAnswerClock() {
   clearTimeout(answerTick);
   answerDeadline = null;
 }
+function pauseAnswerClock() {
+  if (answerDeadline !== null) answerRemaining = Math.max(0, answerDeadline - performance.now());
+  stopAnswerClock();
+}
 function syncAnswerClock() {
   if (level !== 'C' || phase !== 'student') return;
-  if (document.hidden || !$('#play').classList.contains('active')) {
-    if (answerDeadline !== null) answerRemaining = Math.max(0, answerDeadline - performance.now());
-    stopAnswerClock();
+  if (wordCheck || document.hidden || !$('#play').classList.contains('active')) {
+    pauseAnswerClock();
   } else if (answerDeadline === null) {
     answerDeadline = performance.now() + answerRemaining;
     updateAnswerClock();
@@ -358,6 +363,7 @@ function switchView(id) {
 function showLevels() {
   clearTimeout(turnTimer);
   stopAnswerClock();
+  wordCheck = null;
   adventure.stop();
   discardPendingCard();
   phase = 'setup';
@@ -449,6 +455,8 @@ function render() {
 function startGame() {
   clearTimeout(turnTimer);
   stopAnswerClock();
+  wordCheck = null;
+  dictionaryOptions = [];
   adventure.stop();
   discardPendingCard();
   stopSpeech();
@@ -504,12 +512,24 @@ function explore() {
   adventure.start(collectedBalls);
   if ($('#play').classList.contains('active')) $('#adventureTitle').focus();
 }
-function studentTurn(message) {
+async function studentTurn(message) {
   const recycled = recycleIfNeeded();
   if (recycled) message += ' 안 쓴 답이 없어 앞에 나온 단어를 다시 쓸 수 있어요.';
+  dictionaryOptions = [];
   if (!continuations(current).length) {
-    if (ai === 6) return offerRecovery();
-    return finishMatch(`‘${last(current.word)}’로 이을 단어가 없어 여기까지예요.`, '컴퓨터가 이겼어요!');
+    const game = reportStarted;
+    const letter = last(current.word);
+    phase = 'checking';
+    render();
+    setFeedback(`‘${letter}’로 시작하는 단어를 사전에서 확인하고 있어요.`);
+    const options = await dictionaryContinuations(letter, used).catch(() => []);
+    if (reportStarted !== game || phase !== 'checking') return;
+    if (!options.length) {
+      if (ai === 6) return offerRecovery();
+      return finishMatch(`‘${letter}’로 이을 단어를 찾지 못했어요.`, '컴퓨터가 이겼어요!');
+    }
+    dictionaryOptions = options;
+    if (inputMode === 'choice') inputMode = 'type';
   }
   phase = 'student';
   resetHint();
@@ -558,7 +578,12 @@ function renderStudentInput() {
 function choiceWords() {
   const { choices, tier } = levels[level];
   const options = rankedContinuations(current, 4);
-  if (!options.length) return [];
+  if (!options.length) {
+    const candidates = dictionaryOptions.slice(0, 2);
+    if (!candidates.length) return [];
+    const distractors = shuffled(WORDS.filter(word => (word.tier || 1) <= tier && first(word.word) !== last(current.word)));
+    return shuffled([...candidates, ...distractors.slice(0, choices - candidates.length)]);
+  }
   const viable = options.filter(option => option.depth >= Math.min(2, options[0].depth));
   const correct = viable.slice(0, level === 'A' ? 1 : 2).map(option => option.word);
   const target = last(current.word);
@@ -568,7 +593,7 @@ function choiceWords() {
   return shuffled([...correct, ...distractors]);
 }
 function changeInput(mode) {
-  if (phase !== 'student' || mode === inputMode) return;
+  if (phase !== 'student' || wordCheck || mode === inputMode) return;
   stopListening();
   inputMode = mode;
   clearKeyboardShift();
@@ -593,7 +618,7 @@ function stopListening() {
   $('#voiceStatus').textContent = '듣기를 멈췄어요.';
 }
 function toggleListening() {
-  if (!Recognition || inputMode !== 'voice' || phase !== 'student') return;
+  if (!Recognition || inputMode !== 'voice' || phase !== 'student' || wordCheck) return;
   if (recognition) return stopListening();
   stopSpeech();
   const status = $('#voiceStatus');
@@ -692,31 +717,48 @@ function rankedContinuations(word, depth = opponents[ai].depth, preferAdvanced =
   });
 }
 
-function submitWord(value, button) {
-  if (phase !== 'student') return;
+async function submitWord(value, button) {
+  if (phase !== 'student' || wordCheck) return;
   if (level === 'C' && answerDeadline !== null && performance.now() >= answerDeadline) return expireAnswer();
   $('#addAnswerWord').classList.add('hidden');
-  const word = wordsByName.get(value);
+  let word = wordsByName.get(value);
   if (!value) return setFeedback('이을 단어를 입력해요.');
   if (first(value) !== last(current.word)) {
     retryWord();
     button?.classList.add('wrong');
     return setFeedback(`‘${last(current.word)}’로 시작하는 단어를 찾아요. 다시 해 보세요.`);
   }
-  if (!word) {
-    retryWord();
-    const add = $('#addAnswerWord');
-    add.dataset.word = value;
-    add.classList.toggle('hidden', !customWordPattern.test(value));
-    return setFeedback('목록에 없는 단어예요. 필요한 단어라면 선생님과 함께 추가할 수 있어요.');
-  }
-  if ((word.tier || 1) > levels[level].tier) {
-    retryWord();
-    return setFeedback('이 단어는 다음 단계에서 쓸 수 있어요. 다른 단어를 골라요.');
-  }
   if (used.has(value)) {
     retryWord();
     return setFeedback('이번 시합에서 이미 쓴 단어예요. 다른 단어를 찾아요.');
+  }
+  if (!word) {
+    const add = $('#addAnswerWord');
+    if (!dictionaryWordPattern.test(value)) {
+      retryWord();
+      return setFeedback('한글 단어 하나를 띄어쓰기 없이 입력해요.');
+    }
+    const check = {};
+    wordCheck = check;
+    pauseAnswerClock();
+    stopListening();
+    answer.disabled = $('#submitAnswer').disabled = true;
+    setFeedback(`‘${value}’를 사전에서 확인하고 있어요.`);
+    const found = await dictionaryHas(value).catch(() => null);
+    if (wordCheck !== check || phase !== 'student') return;
+    wordCheck = null;
+    answer.disabled = $('#submitAnswer').disabled = false;
+    if (found === true) {
+      word = dictionaryEntry(value);
+    } else {
+      if (found === false) retryWord();
+      add.dataset.word = value;
+      add.classList.toggle('hidden', !customWordPattern.test(value));
+      setFeedback(found === null ? '사전 자료를 불러오지 못했어요. 다시 시도해 주세요.'
+        : '사전에서 이 표기를 찾지 못했어요. 맞춤법을 확인하거나 선생님과 함께 단어 카드를 추가할 수 있어요.');
+      syncAnswerClock();
+      return;
+    }
   }
   stopAnswerClock();
   stopSpeech();
@@ -733,9 +775,15 @@ function submitWord(value, button) {
   setFeedback(`맞았어요! 컴퓨터는 ‘${last(word.word)}’로 시작하는 단어를 찾아요.`, true);
   if (!offerPokemonCard()) turnTimer = setTimeout(computerTurn, 650);
 }
-function computerTurn(prefix = '') {
+async function computerTurn(prefix = '') {
   const recycled = recycleIfNeeded();
-  const reply = rankedContinuations(current, opponents[ai].depth, level === 'C' && ai >= 5)[0]?.word;
+  let reply = rankedContinuations(current, opponents[ai].depth, level === 'C' && ai >= 5)[0]?.word;
+  if (!reply) {
+    const game = reportStarted;
+    const options = await dictionaryContinuations(last(current.word), used).catch(() => []);
+    if (reportStarted !== game || phase !== 'computer') return;
+    reply = options.find(word => canContinue(word)) || options[0];
+  }
   if (!reply) {
     if (ai === 6) return offerRecovery();
     finishMatch(`컴퓨터가 ‘${last(current.word)}’로 이을 단어를 찾지 못했어요.`, '내가 이겼어요!');
@@ -819,11 +867,11 @@ function resetHint() {
   $('#addAnswerWord').classList.add('hidden');
 }
 function showHint() {
-  if (phase !== 'student') return;
+  if (phase !== 'student' || wordCheck) return;
   const panel = $('#hintPanel');
   const options = $$('.choice');
   const correctOption = options.find(option => first(option.dataset.word) === last(current.word));
-  hintWord ||= correctOption ? wordsByName.get(correctOption.dataset.word) : rankedContinuations(current, 4)[0]?.word;
+  hintWord ||= (correctOption && wordsByName.get(correctOption.dataset.word)) || rankedContinuations(current, 4)[0]?.word || dictionaryOptions[0];
   if (!hintWord) return;
   panel.classList.remove('hidden');
   if (hintStep < 3) {
@@ -864,17 +912,19 @@ async function exportThisGame(kind, button) {
   status.textContent = 'PDF를 만들고 있어요.';
   try {
     const blob = await createSessionPdf(snapshot, kind);
+    const name = sessionPdfName(snapshot, kind);
+    const staged = await stagePdfDownload(blob, name);
     if (reportStarted !== snapshot.started) return;
     releaseReportFile(panel);
-    const url = URL.createObjectURL(blob);
-    const name = sessionPdfName(snapshot, kind);
+    const url = staged ? null : URL.createObjectURL(blob);
     const file = typeof File === 'function' ? new File([blob], name, { type: 'application/pdf' }) : null;
     const canShare = file && navigator.share && navigator.canShare?.({ files: [file] });
     reportFiles.set(panel, { url, file });
-    panel.querySelector('[data-open]').href = url;
+    panel.querySelector('[data-open]').href = staged?.open || url;
     const download = panel.querySelector('[data-download]');
-    download.href = url;
-    download.download = name;
+    download.href = staged?.download || url;
+    if (staged) download.removeAttribute('download');
+    else download.download = name;
     panel.querySelector('[data-share]').classList.toggle('hidden', !canShare);
     panel.classList.remove('hidden');
     status.textContent = canShare
@@ -894,7 +944,7 @@ async function exportThisGame(kind, button) {
 function releaseReportFile(panel) {
   const report = reportFiles.get(panel);
   if (!report) return;
-  URL.revokeObjectURL(report.url);
+  if (report.url) URL.revokeObjectURL(report.url);
   reportFiles.delete(panel);
   panel.querySelectorAll('a').forEach(link => link.removeAttribute('href'));
   panel.classList.add('hidden');
