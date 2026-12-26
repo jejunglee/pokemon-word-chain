@@ -1,0 +1,51 @@
+#typing { max-width: 1120px; padding-top: clamp(16px, 3vw, 34px); }
+.typing-heading, .typing-progress, .typing-entry, .typing-modes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.typing-heading { justify-content: space-between; flex-wrap: wrap; margin-bottom: 15px; }
+.typing-heading h1 { font-size: clamp(27px, 4vw, 39px); margin: 0; letter-spacing: -.04em; }
+.typing-modes { padding: 4px; gap: 4px; background: #e0ebff; border-radius: 14px; }
+.typing-modes button { padding: 8px 16px; background: transparent; color: #21406f; border: 0; border-radius: 10px; font-weight: 850; }
+.typing-modes button[aria-pressed="true"] { color: white; background: #204fb4; }
+.typing-panel { background: white; padding: clamp(12px, 2vw, 24px); border: 2px solid #244b8b; border-radius: 24px; box-shadow: 0 5px 0 #244b8b; }
+.typing-progress { padding-bottom: 10px; border-bottom: 1px solid #ccdaee; }
+.typing-progress strong { white-space: nowrap; color: #153d82; }
+.typing-progress progress { min-width: 0; flex: 1; height: 16px; accent-color: #2457d6; }
+.typing-prompt { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 18px; align-items: center; padding: 16px 0; }
+#typingPicture { display: grid; place-items: center; font-size: 70px; }
+#typingPicture .art, #typingPicture .custom-art { width: clamp(75px, 11vw, 125px); aspect-ratio: 1; background-size: 400% 400%; }
+#typingPicture .atlas-art { clip-path: none; }
+#typingLead { margin: 0 0 5px; color: #405779; font-weight: 750; font-size: 1.15rem; overflow-wrap: anywhere; }
+#typingTarget { font-size: clamp(42px, 6vw, 70px); font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
+#typing mark { background: #ffe475; color: #17294d; border-radius: 8px; padding: 0 3px; }
+.typing-label { display: block; font-weight: 750; margin-bottom: 7px; }
+#typingInput { flex: 1; min-width: 0; border: 2px solid #6287bf; border-radius: 13px; padding: 7px 12px; font-size: clamp(28px, 4vw, 42px); font-weight: 750; color: #123265; }
+#typingInput[aria-invalid="true"] { color: #922522; border-color: #b63328; }
+#typingFeedback { margin: 9px 0; min-height: 1.5em; font-weight: 750; color: #1b417c; }
+#typingCheck.typing-ready { background: #116a46; }
+#typingPad .next-key { background: #ffe067; color: #132a54; border-color: #203d7e; box-shadow: inset 0 0 0 2px #203d7e; }
+#typingDone { text-align: center; padding-block: 30px; }
+#typingReview { font-size: clamp(20px, 3.5vw, 28px); font-weight: 800; color: #1f4990; overflow-wrap: anywhere; }
+@media (max-width: 960px) {
+  .topbar { gap: 10px; padding-inline: 14px; height: auto; min-height: 78px; flex-wrap: wrap; }
+  .topbar nav { flex-wrap: wrap; }
+  .topbar .nav-btn { padding-inline: 8px; white-space: nowrap; }
+}
+@media (max-width: 720px) {
+  .topbar nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; width: 100%; order: 3; }
+  .topbar nav .nav-btn { font-size: clamp(13px, 3.55vw, 16px); padding: 6px 0; white-space: normal; line-height: 1.25; }
+  .typing-heading { gap: 8px; }
+  .typing-modes { width: 100%; }
+  .typing-modes button { flex: 1; padding-inline: 3px; }
+  .typing-prompt { gap: 9px; padding-block: 10px; }
+  #typingPicture { font-size: 48px; }
+  #typingPicture .art, #typingPicture .custom-art { width: 62px; }
+  #typingTarget { font-size: 36px; }
+  #typingListen { font-size: 15px; padding-inline: 7px; }
+  #typingCheck { min-width: 74px; padding: 12px; }
+  #typingPad .hangul-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  #typingPad .hangul-controls button { font-size: 14px; padding-inline: 7px; }
+  #typingFeedback { font-size: .95rem; }
+}

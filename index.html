@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="adventure.css?v=3d-walk">
   <link rel="stylesheet" href="lesson.css?v=answer-clock">
   <link rel="stylesheet" href="learning-history.css?v=name-search">
+  <link rel="stylesheet" href="typing.css">
 </head>
 <body>
   <header class="topbar">
@@ -24,6 +25,7 @@
     </a>
     <nav aria-label="주요 메뉴">
       <button class="nav-btn active" data-view="play">게임</button>
+      <button class="nav-btn" data-view="typing">타자 연습</button>
       <button class="nav-btn" data-view="words">그림 단어</button>
       <button class="nav-btn" data-view="results">결과 보기</button>
       <button class="nav-btn" data-view="guide">수업 안내</button>
@@ -200,6 +202,47 @@
       </div>
     </section>
 
+    <section id="typing" class="view" aria-labelledby="typingTitle">
+      <div class="typing-heading">
+        <h1 id="typingTitle">낱말 타자 연습</h1>
+        <div class="typing-modes" role="group" aria-label="타자 연습 방법">
+          <button type="button" data-practice="chain" aria-pressed="true">끝말잇기</button>
+          <button type="button" data-practice="words" aria-pressed="false">낱말 따라 치기</button>
+        </div>
+      </div>
+      <div class="typing-panel">
+        <div class="typing-progress">
+          <strong id="typingCount">1 / 5</strong>
+          <progress id="typingProgress" max="5" value="0" aria-label="완성한 낱말"></progress>
+          <button type="button" id="typingReset" class="soft-btn">다시 시작</button>
+        </div>
+        <div id="typingExercise">
+          <div class="typing-prompt">
+            <div id="typingPicture" aria-hidden="true"></div>
+            <div class="typing-model">
+              <p id="typingLead"></p>
+              <div id="typingTarget"></div>
+            </div>
+            <button type="button" class="soft-btn" id="typingListen">🔊 듣기</button>
+          </div>
+          <form id="typingForm" autocomplete="off">
+            <label for="typingInput" class="typing-label">낱말을 보고 따라 쳐요.</label>
+            <div class="typing-entry">
+              <input id="typingInput" type="text" lang="ko" inputmode="none" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="typingFeedback">
+              <button class="primary" type="submit" id="typingCheck">확인</button>
+            </div>
+            <p id="typingFeedback" role="status"></p>
+            <div class="hangul-pad" id="typingPad" role="group" aria-label="연습용 한글 자판"></div>
+          </form>
+        </div>
+        <div id="typingDone" class="hidden" role="status">
+          <h2 tabindex="-1" id="typingSuccess">다섯 낱말을 모두 썼어요!</h2>
+          <p id="typingReview"></p>
+          <button class="primary" id="typingAgain" type="button">다섯 낱말 더 연습하기</button>
+        </div>
+      </div>
+    </section>
+
     <section id="words" class="view" aria-labelledby="wordTitle">
       <div class="section-title">
         <div><span class="eyebrow">수업 자료</span><h1 id="wordTitle">단어 모음</h1><p><b id="wordCount">0</b>개 · 생활 낱말부터 고등 교과에서 쓰는 어휘까지</p></div>
@@ -311,13 +354,14 @@
   <footer class="art-credit"><strong>제중샘 제작</strong> · 포켓몬 그림 제공 경로 <a href="https://github.com/PokeAPI/sprites#official-artwork" target="_blank" rel="noreferrer">PokéAPI</a> · © Nintendo / Creatures Inc. / GAME FREAK inc. · 비공식 수업용 게임</footer>
   <audio id="backgroundMusic" src="assets/classroom-adventure.wav" preload="none" loop></audio>
 
-  <script src="hangul-keyboard.js?v=classroom-cards"></script>
+  <script src="hangul-keyboard.js?v=typing"></script>
   <script src="classroom-cards.js"></script>
   <script src="session-pdf.js?v=worksheet-words"></script>
   <script src="pdf-download.js"></script>
   <script src="dictionary.js"></script>
   <script src="adventure.js?v=3d-walk"></script>
   <script src="learning-history.js?v=name-search"></script>
-  <script src="app.js?v=worksheet-words"></script>
+  <script src="typing.js"></script>
+  <script src="app.js?v=typing"></script>
 </body>
 </html>

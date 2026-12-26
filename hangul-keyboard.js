@@ -51,7 +51,7 @@ function editHangul(text, key) {
   return text + key;
 }
 
-function bindHangulKeyboard({ keyboard, field, canType }) {
+function bindHangulKeyboard({ keyboard, field, canType, mapLatin = false }) {
   const rows = [
     ['qwertyuiop', 'ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ', 'ㅃㅉㄸㄲㅆㅛㅕㅑㅒㅖ'],
     ['asdfghjkl', 'ㅁㄴㅇㄹㅎㅗㅓㅏㅣ', 'ㅁㄴㅇㄹㅎㅗㅓㅏㅣ'],
@@ -101,7 +101,7 @@ function bindHangulKeyboard({ keyboard, field, canType }) {
       latinLabel.textContent = letter.toUpperCase();
       latinLabel.setAttribute('aria-hidden', 'true');
       button.append(jamo, latinLabel);
-      keys.push({ button, lower: lower[index], upper: upper[index] });
+      keys.push({ button, letter, lower: lower[index], upper: upper[index] });
     });
   }
   const controls = document.createElement('div');
@@ -110,6 +110,16 @@ function bindHangulKeyboard({ keyboard, field, canType }) {
   const shift = makeKey(controls, '⇧ Shift', () => setShift(!shifted));
   makeKey(controls, '띄어쓰기', () => type('Space'));
   makeKey(controls, '⌫ 지우기', () => type('Backspace'));
+  if (mapLatin) {
+    field.addEventListener('keydown', event => {
+      if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || !canType()) return;
+      const item = keys.find(key => key.letter === event.key.toLowerCase());
+      if (!item && event.key !== 'Backspace') return;
+      event.preventDefault();
+      if (item) type(event.shiftKey || shifted ? item.upper : item.lower);
+      else type('Backspace');
+    });
+  }
   setShift(false);
   return () => setShift(false);
 }

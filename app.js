@@ -348,10 +348,11 @@ function switchView(id) {
   stopSpeech();
   $$('.view').forEach(view => view.classList.toggle('active', view.id === id));
   $$('.nav-btn').forEach(button => button.classList.toggle('active', button.dataset.view === id));
-  const deepLink = id === 'guide' || id === 'results';
+  const deepLink = id === 'guide' || id === 'results' || id === 'typing';
   if (deepLink && location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
-  if (!deepLink && /^(#guide|#results)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  if (!deepLink && /^(#guide|#results|#typing)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   if (id === 'results') learningHistory.refresh();
+  if (id === 'typing') typingPractice.open();
   if (phase === 'explore') {
     if (id === 'play') adventure.start(collectedBalls);
     else adventure.stop();
@@ -1063,4 +1064,5 @@ customForm.addEventListener('submit', async event => {
 });
 renderFilters();
 renderWords();
-if (/^(#guide|#results)$/.test(location.hash)) switchView(location.hash.slice(1));
+const typingPractice = createTypingPractice($('#typing'));
+if (/^(#guide|#results|#typing)$/.test(location.hash)) switchView(location.hash.slice(1));
