@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="adventure.css?v=3d-walk">
   <link rel="stylesheet" href="lesson.css?v=answer-clock">
   <link rel="stylesheet" href="learning-history.css?v=name-search">
-  <link rel="stylesheet" href="typing.css?v=practice">
+  <link rel="stylesheet" href="typing.css?v=round-stats">
 </head>
 <body>
   <header class="topbar">
@@ -212,6 +212,9 @@
       </div>
       <div class="typing-panel">
         <div class="typing-progress">
+          <label class="typing-goal">낱말 수
+            <select id="typingGoal" aria-label="연습할 낱말 수"></select>
+          </label>
           <strong id="typingCount">1 / 5</strong>
           <progress id="typingProgress" max="5" value="0" aria-label="완성한 낱말"></progress>
           <button type="button" id="typingReset" class="soft-btn">다시 시작</button>
@@ -236,9 +239,15 @@
           </form>
         </div>
         <div id="typingDone" class="hidden" role="status">
-          <h2 tabindex="-1" id="typingSuccess">다섯 낱말을 모두 썼어요!</h2>
+          <h2 tabindex="-1" id="typingSuccess"></h2>
+          <dl class="typing-stats">
+            <div><dt>정확도</dt><dd id="typingAccuracy"></dd></div>
+            <div><dt>타자 속도</dt><dd id="typingSpeed"></dd></div>
+            <div><dt>걸린 시간</dt><dd id="typingTime"></dd></div>
+          </dl>
+          <p id="typingScoreNote"></p>
           <p id="typingReview"></p>
-          <button class="primary" id="typingAgain" type="button">다섯 낱말 더 연습하기</button>
+          <button class="primary" id="typingAgain" type="button">한 번 더 연습하기</button>
         </div>
       </div>
     </section>
@@ -354,14 +363,14 @@
   <footer class="art-credit"><strong>제중샘 제작</strong> · 포켓몬 그림 제공 경로 <a href="https://github.com/PokeAPI/sprites#official-artwork" target="_blank" rel="noreferrer">PokéAPI</a> · © Nintendo / Creatures Inc. / GAME FREAK inc. · 비공식 수업용 게임</footer>
   <audio id="backgroundMusic" src="assets/classroom-adventure.wav" preload="none" loop></audio>
 
-  <script src="hangul-keyboard.js?v=typing"></script>
+  <script src="hangul-keyboard.js?v=round-stats"></script>
   <script src="classroom-cards.js"></script>
   <script src="session-pdf.js?v=worksheet-words"></script>
   <script src="pdf-download.js"></script>
   <script src="dictionary.js"></script>
   <script src="adventure.js?v=3d-walk"></script>
   <script src="learning-history.js?v=name-search"></script>
-  <script src="typing.js"></script>
-  <script src="app.js?v=typing"></script>
+  <script src="typing.js?v=round-stats"></script>
+  <script src="app.js?v=round-stats"></script>
 </body>
 </html>

@@ -353,6 +353,7 @@ function switchView(id) {
   if (!deepLink && /^(#guide|#results|#typing)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   if (id === 'results') learningHistory.refresh();
   if (id === 'typing') typingPractice.open();
+  else typingPractice.pause();
   if (phase === 'explore') {
     if (id === 'play') adventure.start(collectedBalls);
     else adventure.stop();

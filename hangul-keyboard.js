@@ -51,7 +51,7 @@ function editHangul(text, key) {
   return text + key;
 }
 
-function bindHangulKeyboard({ keyboard, field, canType, mapLatin = false }) {
+function bindHangulKeyboard({ keyboard, field, canType, mapLatin = false, onSpace }) {
   const rows = [
     ['qwertyuiop', 'ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ', 'ㅃㅉㄸㄲㅆㅛㅕㅑㅒㅖ'],
     ['asdfghjkl', 'ㅁㄴㅇㄹㅎㅗㅓㅏㅣ', 'ㅁㄴㅇㄹㅎㅗㅓㅏㅣ'],
@@ -108,7 +108,7 @@ function bindHangulKeyboard({ keyboard, field, canType, mapLatin = false }) {
   controls.className = 'hangul-controls';
   keyboard.append(controls);
   const shift = makeKey(controls, '⇧ Shift', () => setShift(!shifted));
-  makeKey(controls, '띄어쓰기', () => type('Space'));
+  makeKey(controls, onSpace ? '스페이스' : '띄어쓰기', onSpace || (() => type('Space')));
   makeKey(controls, '⌫ 지우기', () => type('Backspace'));
   if (mapLatin) {
     field.addEventListener('keydown', event => {
